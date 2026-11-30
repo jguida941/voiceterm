@@ -13,13 +13,6 @@ settings, switch colors, and cycle through the Full, Minimal, and Hidden HUDs.
 
 ![VoiceTerm dictating a prompt, opening Settings and Theme Studio, switching palettes, and cycling through the Full, Minimal, and Hidden HUD layouts](img/voiceterm-walkthrough.gif)
 
-<details>
-<summary>Watch at original speed (33 seconds)</summary>
-
-<https://github.com/user-attachments/assets/e43e20af-b73d-4ff3-92ed-a9a8d34461b9>
-
-</details>
-
 ## Install and start
 
 Install VoiceTerm with Homebrew on macOS or Linux.
