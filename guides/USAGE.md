@@ -1,663 +1,215 @@
-# Usage Guide
+<a id="usage-guide"></a>
 
-VoiceTerm is a voice helper for AI CLIs.
-It listens to your mic, transcribes locally, and types text into your terminal.
+# VoiceTerm usage guide
 
-Primary support: Codex and Claude Code.
+Dictate into Claude Code or Codex, review what Whisper transcribed on your machine, and send it from the same terminal. If you still need to install VoiceTerm, follow the [quick start](../QUICK_START.md).
 
-Docs map:
+<a id="recommended-reading-paths"></a>
 
-- [Guides Index](README.md)
-- [Quick Start](../QUICK_START.md)
-- [Install](INSTALL.md)
-- [CLI Flags](CLI_FLAGS.md)
-- [Troubleshooting](TROUBLESHOOTING.md)
+[First prompt](#dictate-your-first-prompt) · [Voice modes](#voice-modes) · [Shortcuts](#core-controls) · [Settings](#settings-menu) · [HUD and themes](#customization) · [Microphone setup](#microphone-and-diagnostics)
 
-Use this page when you want the simple "how do I use it?" version.
-Use [CLI Flags](CLI_FLAGS.md) when you want the full switch-by-switch reference.
+<a id="start-in-60-seconds"></a>
+<a id="how-voice-input-works"></a>
 
-## Recommended Reading Paths
+## Dictate your first prompt
 
-| Goal | Read in this order |
-|---|---|
-| First run | [Start in 60 Seconds](#start-in-60-seconds) -> [Core Controls](#core-controls) -> [Settings Menu](#settings-menu) |
-| Daily use | [Voice Modes](#voice-modes) -> [Common Tasks](#common-tasks) -> [Status Line Reference](#status-line-reference) |
-| Custom workflows | [Customization](#customization) -> [Project Voice Macros](#project-voice-macros) -> [Launch Recipes](#launch-recipes) |
-| Debug behavior | [Status Line Reference](#status-line-reference) -> [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
+From your project directory, launch your CLI in **Insert** mode so you can review the transcript.
 
-## Start in 60 Seconds
+| CLI | Launch command |
+| --- | --- |
+| Claude Code | `voiceterm --claude --voice-send-mode insert` |
+| Codex | `voiceterm --codex --voice-send-mode insert` |
 
-1. In your project folder, run `voiceterm --claude` for Claude Code or `voiceterm --codex` for Codex.
-2. Press `Ctrl+R`, speak, then pause.
-3. VoiceTerm transcribes and types text into the CLI input.
+1. Press `Ctrl+R` and say “Show me where this project starts.”
+2. Pause. Your words appear in the CLI’s input field.
+3. Edit the text and press `Enter` to send it.
 
-Default send behavior is `auto`:
+While recording in Insert mode, press `Ctrl+E` to finish early and review the text. Pressing `Ctrl+R` again during recording discards that take. [Watch the terminal walkthrough](../README.md#demo).
 
-- `auto`: VoiceTerm types text and presses Enter.
-- `insert`: VoiceTerm types text and waits for you to press Enter.
+## Voice modes
 
-If you have not authenticated your backend CLI yet:
+<a id="auto-voice-x-send-mode"></a>
+<a id="practical-notes"></a>
 
-```bash
-voiceterm --login --codex
-voiceterm --login --claude
-```
+Choose when recording starts and what happens to the transcript. These controls work independently.
 
-Hands-free wake flow (optional):
+| Control | Choices |
+| --- | --- |
+| `Ctrl+V` toggles auto-voice | **Off** starts a recording when you press `Ctrl+R`. **On** listens automatically when the prompt is ready. |
+| `Ctrl+T` toggles send mode | **Insert** leaves the transcript in the input field for review. **Auto** submits it immediately and is the default on a fresh install. |
 
-```bash
-voiceterm --auto-voice --wake-word --voice-send-mode insert
-```
+<a id="wake--voice-send-flow-hands-free"></a>
 
-Say your wake phrase, then speak your prompt. In `insert` mode, say `send`,
-`send message`, or `submit` to deliver without touching the keyboard.
+### Dictate and send hands-free
 
-Standalone slash-command capture:
+Open Settings with `Ctrl+O`. Turn on **Wake word** and **Auto-voice**, then choose **Insert** as the send mode. Wake-word listening is off by default.
 
-```bash
-voiceterm --capture-once --format text
-```
-
-This records once, prints the transcript to stdout, and exits without starting
-the PTY overlay.
+1. Say “hey claude” or “hey codex,” then speak your prompt.
+2. Pause and review the transcript in the terminal.
+3. Say “send,” “send message,” or “submit.” You can also say “hey claude send” or “hey codex send” to submit staged text.
 
-## Backend Support
+To start with these settings, add `--auto-voice --wake-word --voice-send-mode insert` to your preferred CLI launch command.
 
-| Backend | Run command | Status |
-|---------|-------------|--------|
-| Codex | `voiceterm` or `voiceterm --codex` | Supported |
-| Claude Code | `voiceterm --claude` | Supported |
-| Gemini CLI | `voiceterm --gemini` | Experimental (currently not working) |
-| Aider | `voiceterm --backend aider` | Experimental (untested, overlay-only) |
-| OpenCode | `voiceterm --backend opencode` | Experimental (untested, overlay-only) |
-| Custom backend | `voiceterm --backend "my-cli --flag"` | Experimental (overlay-only) |
-
-`gemini`, `aider`, `opencode`, and custom commands use the generic overlay
-path and remain experimental.
-
-Use the CLI you already work in. Running `voiceterm` without a backend flag starts Codex.
-
-[See VoiceTerm with Claude Code](../img/claude-backend.png)
-
-## IDE Compatibility
-
-This table is the current source of truth for host IDE support.
-Only rows marked as supported are verified.
-Active verified hosts are Cursor terminal and JetBrains terminals.
+<a id="long-dictation-auto-voice--insert"></a>
 
-| IDE host | Codex | Claude Code | Status |
-|---|---|---|---|
-| Cursor terminal | Fully supported | Fully supported | Recommended primary host |
-| JetBrains terminals (`IntelliJ`, `PyCharm`, `WebStorm`, `CLion`) | Fully supported | Fully supported | Verified with the current release |
-| AntiGravity | Not supported | Not supported | Deferred until runtime fingerprint evidence exists (not supported in current releases) |
-| Other IDE terminals | Unverified | Unverified | Treat as experimental until listed here |
-
-The current release includes fixes for overlay flicker, stale HUD artifacts,
-pane resizing, and backend selector navigation in the verified matrix. Report
-any recurrence with the terminal, backend, version, and reproduction steps.
-If a visual artifact does appear, resize the terminal once - even by one row or
-column - to force a clean layout recalculation.
-
-## How Voice Input Works
-
-VoiceTerm handles voice capture and text injection.
-It does not replace your backend CLI.
-
-```mermaid
-flowchart TD
-    A["Start capture (Ctrl+R / auto-voice / wake word)"] --> B["Record microphone audio"]
-    B --> C["Whisper speech-to-text (local)"]
-    C --> D{"Macros enabled?"}
-    D -->|Yes| E["Apply .voiceterm/macros.yaml rules"]
-    D -->|No| F["Keep raw transcript"]
-    E --> G["Inject text into terminal input"]
-    F --> G
-    G --> H{"Send mode"}
-    H -->|auto| I["Submit (Enter)"]
-    H -->|insert| J["Wait for Enter (Ctrl+E can finalize and stage early)"]
-```
-
-Simple flow:
-
-1. Record: VoiceTerm listens while you speak.
-2. Transcribe: local Whisper converts speech to text.
-3. Expand (optional): macro rules from `.voiceterm/macros.yaml` apply when enabled.
-4. Inject: final text is typed into terminal input.
-5. Send:
-   - `auto`: press Enter automatically.
-   - `insert`: wait for manual Enter.
-
-![Recording Mode](../img/auto-record.png)
-
-## Core Controls
-
-### Capture and send
-
-| Key | Action |
-|-----|--------|
-| `Ctrl+R` | Trigger voice capture |
-| `Ctrl+X` | Capture one screenshot prompt |
-| `Ctrl+E` | In `insert` mode, finalize early, transcribe, and place text in the chat composer without sending Enter |
-| `Ctrl+V` | Toggle auto-voice |
-| `Ctrl+T` | Toggle send mode (`auto` <-> `insert`) |
-| `Enter` | In `insert` mode: send staged prompt text |
-| `Ctrl+]` | Increase threshold (less sensitive mic) |
-| `Ctrl+\` | Decrease threshold (more sensitive mic) |
-| `Ctrl+/` | Alias for threshold down |
-
-### HUD and overlays
-
-| Key | Action |
-|-----|--------|
-| `Ctrl+G` | Quick cycle theme |
-| `Ctrl+H` | Open history (`mic`/`you`/`ai`) |
-| `Ctrl+N` | Open notifications history |
-| `Ctrl+O` | Open settings |
-| `Ctrl+D` | Forward EOF to the backend CLI |
-| `Ctrl+Y` | Open Theme Studio |
-| `Ctrl+U` | Cycle HUD style (Full -> Minimal -> Hidden) |
-| `?` | Open shortcut help overlay |
-
-### Session control
-
-| Key | Action |
-|-----|--------|
-| `Ctrl+C` | Forward interrupt to backend CLI |
-| `Ctrl+Q` | Quit VoiceTerm |
-
-Mouse and overlay behavior:
-
-- When Mouse is enabled, HUD buttons are clickable. Keyboard HUD focus still
-  works with Left/Right + Enter.
-- In Cursor terminal, wheel/touchpad scrolling may not move chat history while
-  Mouse is ON. The scrollbar can still be dragged.
-- If you want touchpad/wheel scrolling in Cursor, set `Mouse` to `OFF` and use
-  keyboard HUD navigation (Left/Right + Enter) for controls.
-- If help/settings/theme overlays are open, unmatched input closes the overlay
-  and replays the key/action into normal input handling.
-- Help overlay includes clickable Docs/Troubleshooting links (terminals that
-  support clickable links).
-
-[View the shortcuts overlay](../img/shortcuts.png)
-
-## Settings Menu
-
-Open with `Ctrl+O`.
-
-- Navigate rows: Up/Down
-- Change values: Left/Right
-- Toggle/activate: Enter
-- Mouse: click a settings row to select it and apply the next toggle/cycle action
-- Close: Esc
-
-![Voice settings with the microphone sensitivity row selected](../img/vscode-voice-settings.png)
-
-Common settings:
-
-- Auto-voice
-- Wake word (`OFF`/`ON`, sensitivity, cooldown; default `OFF`)
-- Send mode (`auto` or `insert`)
-- Image mode (`OFF`/`ON`; ON makes HUD `[rec]` persistently capture image prompts)
-- Macros toggle
-- Mic threshold
-- Latency display (`Off`, `Nms`, `Latency: Nms`, `RTF`, `Nms + RTF`)
-- Mouse support
-- `Backend` / `Pipeline` rows are read-only session diagnostics
-
-### Theme Studio
-
-![Theme Studio with HUD border controls selected](../img/vscode-theme-studio.png)
-
-- Press `Ctrl+Y` to open Theme Studio.
-- Use `Theme picker` (or `Ctrl+G`) to change themes.
-- Theme Studio is a multi-page tabbed editor. Press `Tab`/`Shift+Tab` to switch pages:
-
-| Page | Purpose |
-|------|---------|
-| **Home** | Cycle-button controls for HUD style, borders, right panel, animation, glyphs, indicators, spinners, progress bars, voice scene, toast, startup, banner, undo/redo/rollback; the real HUD preview beneath the panel updates immediately |
-| **Colors** | Edit all 10 semantic colors (Recording, Processing, Success, Warning, Error, Info, Dim, Bg Primary, Bg Secondary, Border) with an inline RGB color picker. Changes apply live. Indicator set and glyph set selectors at the bottom (Left/Right to cycle) |
-| **Borders** | Pick border style (Single, Rounded, Double, Heavy, None) with live mini-box previews. Press Enter to apply |
-| **Components** | Browse 54 component IDs grouped by category (HUD, Buttons, Toast, Overlay, etc.) with color swatches showing which semantic color each component uses |
-| **Preview** | Read-only live preview of HUD status line colors, indicators, toast severity, and border chrome using the active theme |
-| **Export** | Export current theme to TOML file (`~/.config/voiceterm/themes/`), copy to clipboard via OSC 52, or import from file |
-
-- Use `Undo edit`, `Redo edit`, and `Rollback edits` on the Home page if you want to revert visual changes.
-- Keyboard behavior is consistent across Studio pages: `Up`/`Down` moves
-  selection, and `Left`/`Right` adjusts only rows that support value cycling.
-- Theme Studio renders its live HUD preview inside the isolated overlay. HUD
-  style, border, right-panel, color, and glyph changes are visible immediately,
-  while the underlying Codex or Claude conversation is never repainted.
-- `Ctrl+U` is still the fastest way to cycle HUD styles.
-- You can still set visuals with launch flags such as `--hud-border-style` and `--hud-right-panel`.
-
-Settings persistence:
-
-- Settings are saved to `~/.config/voiceterm/config.toml`.
-- CLI flags always override persisted values for the current launch.
-
-## Image Mode (Picture Prompts)
-
-Use this mode when you want HUD `[rec]` to capture an image prompt while keeping
-`Ctrl+R` dedicated to voice capture.
-
-1. Open Settings with `Ctrl+O`.
-2. Set `Image mode` to `ON`.
-3. Press `Ctrl+X` for one-shot screenshot capture, or click `[rec]` for persistent mode.
-
-Behavior:
-
-- Captures are saved to `<project>/.voiceterm/captures/capture-<timestamp>.png`.
-- Full HUD shows `IMG` while image mode is active.
-- In `auto` send mode, VoiceTerm inserts and sends the image prompt line.
-- In `insert` send mode, VoiceTerm inserts the image prompt and waits for Enter.
-
-Capture command:
-
-- macOS default: uses `screencapture`.
-- Other platforms: set `--image-capture-command` (or `VOICETERM_IMAGE_CAPTURE_COMMAND`).
-- Custom commands receive output path via `VOICETERM_IMAGE_PATH`.
-
-## Transcript History
-
-Open with `Ctrl+H`.
-
-- Type to filter transcript history entries (newest first).
-- `Up`/`Down` moves selection.
-- `Backspace` removes one search character.
-- Search input ignores terminal control/focus escape noise.
-- `Enter` replays selected replayable entries (`mic` and `you`) into active CLI input.
-- `ai` rows are output-only and are not replayable.
-- Mouse: click a row to select it; click footer `[×] close` (or `[x]` in ASCII glyph mode) to close.
-- The overlay shows 7 rows at a time, plus a 2-line preview pane for the selected row.
-- `Esc` closes the overlay.
-- Optional memory logging: `--session-memory` writes `user` + `assistant` lines to markdown (`<cwd>/.voiceterm/session-memory.md` by default).
-- Override the memory-log path with `--session-memory-path <PATH>` when needed.
-- Session memory lines append to a markdown file and persist across runs in that project.
-
-[View the transcript history panel](../img/transcript-history.png)
-
-## Notification History
-
-Open with `Ctrl+N`.
-
-- Shows recent status notifications with severity labels (`INFO`, `OK`, `WARN`, `ERR`).
-- Notifications are captured from runtime status events and auto-dismiss from the active toast lane.
-- Overlay borders and rows keep alignment in both Unicode and ASCII glyph modes (including long history lists).
-- Use `Esc` (or `Ctrl+N` again) to close the overlay.
-
-![Notification History](../img/toast-history.png)
-
-## Voice Modes
-
-Three controls define runtime behavior:
-
-- Auto-voice (`Ctrl+V`)
-- Send mode (`Ctrl+T`)
-- Macros toggle (Settings -> Macros)
-
-### Wake + Voice Send flow (hands-free)
-
-This is the most hands-free mode:
-
-1. Open Settings with `Ctrl+O` and set `Wake word` to `ON`.
-2. Press `Ctrl+T` until send mode is `insert`.
-3. Press `Ctrl+V` to turn auto-voice on.
-4. Say the wake phrase (`hey codex` or `hey claude`).
-5. Speak your prompt.
-6. Say `send` (or `submit`) to submit it.
-
-Optional startup command:
-
-```bash
-voiceterm --auto-voice --wake-word --voice-send-mode insert
-```
-
-![Wake Word Flow](../img/wake-word.png)
-
-You can also do one-shot submit with:
-
-- `hey codex send`
-- `hey claude send`
-
-### Auto-voice x send mode
-
-| Auto-voice | Send mode | Behavior |
-|------------|-----------|----------|
-| Off | `auto` | Press `Ctrl+R` to record. Transcript is injected and sent. |
-| Off | `insert` | Press `Ctrl+R` to record. Transcript is injected and waits for Enter. |
-| On | `auto` | Speak when ready. Transcript is injected and sent. |
-| On | `insert` | Speak when ready. Transcript is injected and waits for Enter. |
-
-### Practical notes
-
-- In `insert` mode, Enter submits staged text.
-- In `insert` mode, saying `send`, `send message`, or `submit` also submits staged text.
-- One-shot wake submit works: `hey codex send` or `hey claude send` (in `insert` mode).
-- `Ctrl+R` starts voice recording; pressing it again during capture cancels
-  and discards that capture.
-- `Ctrl+X` captures one screenshot prompt into the terminal.
-- In `insert` mode, `Ctrl+E` finalizes the recording early, transcribes it, and
-  inserts the result into the chat composer. It never sends Enter.
-- Pressing `Ctrl+R` again during recording cancels that capture instead.
-- Wake state labels in Full HUD:
-  `Wake: ON` (listening), `Wake: PAUSED` (temporarily paused), `Wake: ERR` (startup failed).
-- If auto-voice does not trigger as expected, try `--prompt-regex`.
+For longer prompts, use auto-voice with Insert mode. VoiceTerm transcribes in chunks of up to 30 seconds by default. Each chunk appears in the input field, and you decide when to send the whole prompt. [Capture timing and duration flags](CLI_FLAGS.md#capture-tuning).
 
 ### Built-in voice navigation commands
 
-If a transcript exactly matches one phrase below, VoiceTerm runs a local action
-instead of typing raw text.
+| Say this as a separate phrase | What happens |
+| --- | --- |
+| “scroll up” or “scroll down” | Scrolls one terminal page. |
+| “show last error” | Displays the latest error line in the HUD. |
+| “copy last error” | Copies that line to the clipboard. |
+| “explain last error” | Sends the error to the active CLI and asks for an explanation. |
 
-- `scroll up` - sends terminal PageUp
-- `scroll down` - sends terminal PageDown
-- `send` / `send message` / `submit` - submits staged `insert`-mode text (same behavior as Enter)
-- `show last error` - surfaces the most recent error-like terminal line in HUD status
-- `copy last error` - copies the most recent error-like terminal line to clipboard
-- `explain last error` - sends an "explain this error" prompt to the active backend
+[Project voice macros](#project-voice-macros) take precedence when phrases overlap. Use “voice scroll up” or “voice scroll down” to request scrolling explicitly.
 
-Priority:
+## Core controls
 
-- If a voice macro matches first, macro wins.
-- Use `voice scroll up` or `voice scroll down` for explicit built-in navigation
-  phrases when you also keep overlapping macro triggers.
+<a id="capture-and-send"></a>
+<a id="hud-and-overlays"></a>
+<a id="session-control"></a>
 
-### Long dictation (`auto-voice` + `insert`)
+| Task | Shortcut |
+| --- | --- |
+| Start or cancel a voice recording | `Ctrl+R` |
+| Finish early in Insert mode, then send when ready | `Ctrl+E` to transcribe, `Enter` to send |
+| Toggle auto-voice or send mode | `Ctrl+V` for auto-voice, `Ctrl+T` for Insert/Auto |
+| Capture a screenshot prompt | `Ctrl+X` |
+| Open transcript or notification history | `Ctrl+H` for transcripts, `Ctrl+N` for notifications |
+| Open settings or Theme Studio | `Ctrl+O` for settings, `Ctrl+Y` for the studio |
+| Cycle the color theme or HUD layout | `Ctrl+G` for colors, `Ctrl+U` for layout |
+| Show shortcut help | `?` |
+| Interrupt the CLI, send end-of-input, or quit VoiceTerm | `Ctrl+C`, `Ctrl+D`, or `Ctrl+Q`, respectively |
 
-Capture is chunked by duration (default 30s, max 60s via
-`--voice-max-capture-ms`). Each chunk is transcribed and injected.
-Press Enter when ready to submit. While recording in `insert` mode, use
-`Ctrl+E` to finalize early and place the transcript in the composer.
+With mouse support enabled, click a HUD button or select it with the Left/Right arrows and press Enter. In Cursor, turn **Mouse** off for wheel or touchpad scrolling. You can drag the scrollbar in either mode.
 
-## Common Tasks
+## Settings menu
 
-| Task | Fastest path |
-|---|---|
-| Adjust mic sensitivity | `Ctrl+]`, `Ctrl+\`, `Ctrl+/`, or `voiceterm --mic-meter` |
-| Select an input device | `voiceterm --list-input-devices` |
-| Use wrapped/pasted device names | `--input-device` normalizes whitespace/newlines before lookup |
-| Run diagnostics | `voiceterm --doctor` |
-| Tune auto-voice timing | `--auto-voice-idle-ms`, `--transcript-idle-ms` |
-| Configure startup splash | `VOICETERM_STARTUP_SPLASH_MS`, `VOICETERM_NO_STARTUP_BANNER` |
-| Configure sounds | `--sounds`, `--sound-on-complete`, `--sound-on-error` |
+Press `Ctrl+O`. Use Up/Down to select a row, Left/Right to change a value, Enter to activate it, and Esc to return to the CLI.
 
-### Adjust microphone sensitivity
+- **Voice** controls auto-voice, wake-word sensitivity and cooldown, send mode, and mic threshold.
+- **Input and display** options include image capture, project macros, mouse controls, and the transcription latency badge.
+- **Backend** and **Pipeline** show which CLI and transcription pipeline the session uses.
 
-- `Ctrl+]`: less sensitive (higher threshold)
-- `Ctrl+\` or `Ctrl+/`: more sensitive (lower threshold)
-- Range:
-  - Hotkeys: `-80 dB` to `-10 dB`
-  - CLI flag: `-120 dB` to `0 dB`
-  - Default: `-55 dB`
-
-Calibration helper:
-
-```bash
-voiceterm --mic-meter
-```
-
-### Check or select audio devices
-
-```bash
-voiceterm --list-input-devices
-voiceterm --input-device "MacBook Pro Microphone"
-```
-
-### Run diagnostics
-
-```bash
-voiceterm --doctor
-```
-
-### Tune auto-voice timing
-
-```bash
-voiceterm --auto-voice-idle-ms 1200
-voiceterm --transcript-idle-ms 250
-```
-
-### Startup splash behavior
-
-```bash
-VOICETERM_STARTUP_SPLASH_MS=0 voiceterm
-VOICETERM_STARTUP_SPLASH_MS=900 voiceterm
-VOICETERM_NO_STARTUP_BANNER=1 voiceterm
-```
-
-### Notification sounds
-
-```bash
-voiceterm --sounds
-voiceterm --sound-on-complete
-voiceterm --sound-on-error
-```
+VoiceTerm saves settings in `~/.config/voiceterm/config.toml`. A launch flag overrides the saved value for that session. [View the settings screen](../img/vscode-voice-settings.png).
 
 ## Customization
 
-### Themes
-
-Open Theme Studio with `Ctrl+Y`, then choose `Theme picker`.
-
-![Theme Picker](../img/theme-picker.png)
-
-Available themes:
-
-- `chatgpt`
-- `claude`
-- `codex`
-- `coral`
-- `catppuccin`
-- `dracula`
-- `nord`
-- `tokyonight`
-- `gruvbox`
-- `ansi`
-- `none`
-
-Tips:
-
-- Set at startup: `voiceterm --theme catppuccin`
-- Disable color: `voiceterm --no-color` or `NO_COLOR=1`
-- Default theme depends on backend (`codex`, `claude`, or `coral`)
-- On `xterm-256color` terminals, selected themes are preserved; ANSI fallback
-  applies only on ANSI16 terminals.
-
-Advanced theme options (optional):
-
-- **TOML theme files**: Export a theme from Theme Studio (Export page) or create a `.toml` file manually in `~/.config/voiceterm/themes/`. Load with `--theme-file <path>` or set `VOICETERM_THEME_FILE=<path>`. Themes can inherit from built-in palettes via `base_theme` and define custom hex colors, border styles, indicator sets, and glyph profiles.
-- **Hot-reload**: When using `--theme-file`, VoiceTerm watches the file for changes and applies updates live (within ~500ms).
-- Use `VOICETERM_STYLE_PACK_JSON` to load a custom style-pack with overrides for borders, indicators, glyphs, progress bars, and voice scene styles.
-- `components.overlay_border` in style-pack JSON controls overlay frame borders (help/settings/theme-picker/theme-studio/toast/history overlays).
-- `components.hud_border` controls Full HUD borders when `--hud-border-style theme` (or Theme Studio `HUD borders` set to Theme) is active.
-- `Glyph profile: ASCII` now forces ASCII separators in startup banner variants and keeps explicit spinner-style animations ASCII-safe.
-- When a style-pack sets `base_theme`, theme switching is locked to that theme until the env var is unset.
-- Visual controls (HUD style, borders, right panel, animation, glyphs, indicators, spinners, progress bars, voice scene, toast position/severity, startup splash, banner style) are all adjustable in Theme Studio.
-- For full env var and flag details, see [CLI_FLAGS.md](CLI_FLAGS.md#environment-variables).
-
 ### HUD styles
 
-| Style | Flag | Summary |
-|-------|------|---------|
-| Full | default | Multi-row HUD with detailed controls and telemetry |
-| Minimal | `--hud-style minimal` or `--minimal-hud` | Single-line strip |
-| Hidden | `--hud-style hidden` | Muted launcher row when idle (`open` + `hide` controls), muted recording indicator when active |
+Press `Ctrl+U` to cycle layouts or choose a layout at launch. For example, `voiceterm --hud-style minimal` starts with a single status line.
 
-Runtime layout note:
+| Layout | What you see |
+| --- | --- |
+| Full (default) | A multi-row HUD with recording status, microphone level, and clickable controls. |
+| Minimal | A single status line that leaves more room for the conversation. |
+| Hidden | A small launcher when idle and a recording indicator while listening. Select **hide** to collapse the launcher. Select **open** once to restore it and again to switch layouts. |
 
-- Full HUD row policy is unified across Codex, Claude, and Gemini.
-- For Codex/Claude prompt safety, HUD suppression now targets high-confidence interactive approval cards instead of generic composer/hint text.
+### Themes
 
-Hidden launcher controls:
+Press `Ctrl+G` to cycle palettes, or select a named palette in Theme Studio. To launch with the same colors each time, use a flag such as `--theme catppuccin`. Use `--no-color` for a plain terminal. [Palette names and display flags](CLI_FLAGS.md#themes--display).
 
-- `hide` collapses the idle launcher to `[open]` only.
-- In collapsed mode, first `open` restores the hidden launcher, next `open` switches HUD style.
-- Mouse clicks on `[open]`/`[hide]` redraw launcher state immediately (same behavior as Left/Right + Enter).
+### Theme Studio
 
-Full HUD border style options:
+Press `Ctrl+Y`. Tab and Shift+Tab move between pages. Use Up/Down to select a control, Left/Right to adjust a value, and Enter to apply a selection.
 
-- `theme`, `single`, `rounded`, `double`, `heavy`, `none`
+| Page | What you can do |
+| --- | --- |
+| Home | Pick a theme, adjust the HUD, and undo, redo, or roll back edits. |
+| Colors and Borders | Edit individual colors on **Colors**. Choose a frame style on **Borders**. |
+| Components and Preview | Check which colors each component uses, then preview the HUD and notifications. |
+| Export | Save a theme to `~/.config/voiceterm/themes/`, copy it, or import a theme file. |
 
-Right panel options:
+To use an exported theme, launch with `--theme-file <path>`. VoiceTerm reloads valid edits while it runs. [View Theme Studio](../img/vscode-theme-studio.png).
 
-- `off`, `ribbon`, `dots`, `heartbeat`
-- Optional recording-only animation via `--hud-right-panel-recording-only`
-- Recording-only mode pauses animated motion while idle but keeps the panel
-  visible so layout stays stable between idle and recording states.
-- Scene animation semantics are consistent across Full and Minimal HUD right-panel
-  renderers.
-- In Full HUD, right-panel telemetry is rendered on the main status row
-  (top-right lane).
-- Theme Studio `Voice scene` cycles scene policy (`theme`, `pulse`, `static`,
-  `minimal`) for right-panel animation and visual density in Full/Minimal HUD.
+## Image mode (picture prompts)
 
-Examples:
+Press `Ctrl+X` for a single screenshot. For repeated captures, turn on **Image mode** in Settings. The HUD’s **[rec]** button then takes screenshots, and `Ctrl+R` still records your voice.
 
-```bash
-voiceterm --minimal-hud
-voiceterm --hud-style hidden
-voiceterm --hud-style full --hud-border-style none
-voiceterm --hud-right-panel off
-```
+VoiceTerm saves the PNG under `.voiceterm/captures/` in your project and inserts an image prompt into the CLI. Insert mode lets you review it. Auto mode sends it immediately. macOS uses `screencapture`. On other platforms, set `--image-capture-command` to a command that writes to `VOICETERM_IMAGE_PATH`. [Image capture options](CLI_FLAGS.md#voice-behavior).
 
-Minimal HUD example:
+## Transcript history
 
-![Minimal HUD](../img/hud-min.png)
+Press `Ctrl+H`, type to filter, and use Up/Down to select an entry. Press Enter on a **mic** or **you** entry to put it back into the CLI input. **ai** entries are read-only. Esc closes history.
 
-Hidden HUD example:
+To keep a conversation across sessions, launch with `--session-memory`. The default file is `.voiceterm/session-memory.md` in your project. [Session logging options](CLI_FLAGS.md#logging).
 
-![Hidden HUD](../img/hidden-hud.png)
+### Notification history
 
-Hidden HUD while recording:
+Press `Ctrl+N` to revisit messages after they disappear from the HUD. Each entry shows its severity, including warnings and errors. Press Esc to close.
 
-![Hidden HUD Recording](../img/hidden-hud-rec.png)
+## Project voice macros
 
-## Project Voice Macros
-
-Voice macros let you map spoken phrases to commands.
-
-Macros are stored in:
-
-`<project>/.voiceterm/macros.yaml`
-
-By default, macros are `OFF` at startup. Turn `Settings -> Macros` to `ON`
-when you want phrase matching and expansion.
-
-Setup:
-
-```bash
-# Interactive wizard (recommended)
-./scripts/macros.sh wizard
-
-# Non-interactive install from a starter pack
-./scripts/macros.sh install --pack safe-core
-./scripts/macros.sh install --pack power-git --overwrite
-```
-
-Macro shortcuts:
-[Macro script reference](../scripts/README.md#macrossh) |
-[Flags/env reference](CLI_FLAGS.md)
-<details>
-<summary><strong>More macro details (starter packs, wizard extras, file format)</strong></summary>
-
-Starter packs:
-
-- `safe-core`: low-risk git/GitHub inspection commands
-- `power-git`: write actions (commit/push/PR/issue), default `insert` mode
-
-Wizard extras:
-
-- Auto-fills repo placeholders:
-  `__GITHUB_REPO__`, `__GITHUB_OWNER__`, `__DEFAULT_BRANCH__`,
-  `__GITHUB_USER__`, `__CURRENT_BRANCH__`
-- For GitHub macros, checks that `gh` is installed/authenticated and warns if
-  `gh auth login` is needed.
-
-Example macro file:
+Map phrases you use often to reusable text in `.voiceterm/macros.yaml` in your project. Turn on **Macros** in Settings to enable matching. It is off by default.
 
 ```yaml
 macros:
-  run tests: cargo test --all-features
-  commit with message:
-    template: "git commit -m '{TRANSCRIPT}'"
+  run tests:
+    template: "cargo test --all-features"
     mode: insert
 ```
 
-Rules:
+Say “run tests” to put `cargo test --all-features` in the CLI’s input field for review. Matching ignores case and extra whitespace. Use `{TRANSCRIPT}` in a template to include the words spoken after its trigger.
 
-- Matching ignores case and extra whitespace.
-- Use `{TRANSCRIPT}` to capture the rest of what you say.
-- `mode` is optional (`auto` or `insert`).
-- Expansion runs only when `Settings -> Macros` is `ON`.
-- This repo ships a starter pack at `.voiceterm/macros.yaml` with expanded
-  git/GitHub workflows and VoiceTerm project commands.
+From a VoiceTerm source checkout, run `./scripts/macros.sh wizard` to install a starter pack. [Macro wizard and starter packs](../scripts/README.md#macrossh).
 
-</details>
+<a id="common-tasks"></a>
+<a id="adjust-microphone-sensitivity"></a>
+<a id="check-or-select-audio-devices"></a>
+<a id="run-diagnostics"></a>
+<a id="tune-auto-voice-timing"></a>
+<a id="launch-recipes"></a>
 
-## Status Line Reference
+## Microphone and diagnostics
 
-Example:
+| Task | What to run or press |
+| --- | --- |
+| Choose a microphone | Run `voiceterm --list-input-devices`, then launch with `--input-device "Device Name"`. |
+| Calibrate sensitivity | Run `voiceterm --mic-meter`. During a session, `Ctrl+]` makes the mic less sensitive and `Ctrl+\` or `Ctrl+/` makes it more sensitive. |
+| Check your setup | Run `voiceterm --doctor` for diagnostics. |
+| Test one recording | Run `voiceterm --capture-once --format text` to print the transcript and exit. |
+| Set the transcription language | Add `--lang en` for English. See the [Whisper guide](WHISPER.md) for language and model settings. |
+| Adjust when auto-voice starts | Add `--auto-voice-idle-ms 1200` to set the idle wait in milliseconds. See [voice behavior flags](CLI_FLAGS.md#voice-behavior). |
 
-`◎ AUTO | -35dB | Auto-voice enabled`
+### Startup splash behavior
 
-Main areas:
+Set `VOICETERM_STARTUP_SPLASH_MS=0` to skip the splash delay or `VOICETERM_NO_STARTUP_BANNER=1` to hide the banner. [Startup environment variables](CLI_FLAGS.md#environment-variables).
 
-- mode indicator
-- mode lane (`PTT` (push-to-talk), `AUTO`, `IDLE`) with active color transitions
-- mic threshold
-- status message lane (`Ready`, `Recording`, `Processing`, `Responding`, warnings/errors)
-- shortcut hints (space permitting)
-- optional telemetry/right-panel modules
+### Notification sounds
 
-`responding` appears only when VoiceTerm submits text to the backend (for
-example, `auto` send mode or `explain last error`), then returns to idle when
-backend output arrives.
+Launch with `--sounds` for audio notifications. Use `--sound-on-complete` or `--sound-on-error` to select a single event. [Sound options](CLI_FLAGS.md#sounds).
 
-Latency badge behavior:
+## Status line reference
 
-- shows post-capture STT delay (`stt_ms`) when reliable metrics exist
-- larger `ms` values on longer utterances are expected for non-streaming STT
-- severity color follows real-time factor (`rtf = stt_ms / speech_ms` - how fast transcription runs compared to speech length; lower is faster)
-- recording duration is shown separately while speaking
-- both manual/PTT and auto modes hide latency while actively recording/processing
-- the badge returns after capture/transcription completes with the latest reliable STT sample
-- hides automatically when latency metrics are incomplete (no synthetic elapsed/capture fallback)
-- stale idle badges auto-expire after a short window
-- full and compact button rows share the same queue/wake/latency badge rules and thresholds
+| HUD message | What it means |
+| --- | --- |
+| `Ready` / `Listening Manual Mode` | Idle and ready for input / recording after a manual trigger. |
+| `Processing` / `Responding` | Whisper is transcribing / VoiceTerm sent a prompt and is waiting for backend output. |
+| `Transcript queued (N)` | Claude Code is busy. VoiceTerm holds the transcript until Claude is ready. With Codex, the transcript goes straight into its input field. |
+| `No speech detected` | The capture ended without enough speech. Check the input device and mic sensitivity. |
+| `Wake: ON` / `PAUSED` / `ERR` | The wake listener is active, temporarily paused, or failed to start. |
 
-Common statuses:
+The optional latency badge measures transcription time after a recording ends. Choose **RTF** in Settings to see transcription time divided by speech duration. A value below 1 means transcription was faster than real time. [Troubleshoot audio, latency, and display issues](TROUBLESHOOTING.md).
 
-| Status | Meaning |
-|--------|---------|
-| `Auto-voice enabled` | VoiceTerm will start listening when prompt is ready |
-| `Listening Manual Mode` | Recording from manual trigger |
-| `Processing ...` | Transcription is in progress |
-| `Ready` | Idle/success state after transcript delivery |
-| `Transcript queued (N)` | Claude was busy; transcript delivery is deferred until Claude is ready. Codex transcripts stage immediately in its composer. |
-| `Macros: OFF` | Raw transcript injection, no macro expansion |
-| `No speech detected` | Capture ended without enough detected speech (manual/PTT mode now includes a short extra grace window before silence stop) |
+## Backend support
 
-You can check or change the active voice pipeline in Settings (`Ctrl+O`).
+**Claude Code** (`--claude`) and **Codex** (`--codex`, also the default) are supported. For first-time sign-in, run `voiceterm --login --claude` or `voiceterm --login --codex`.
 
-## Launch Recipes
+Aider, OpenCode, and custom commands use an experimental overlay. Aider and OpenCode are unverified. The Gemini CLI integration is currently nonfunctional. [Backend selection flags](CLI_FLAGS.md#backend-selection).
 
-| Goal | Command |
-|---|---|
-| Claude backend | `voiceterm --claude` |
-| Hands-free + immediate send | `voiceterm --auto-voice --voice-send-mode auto` |
-| Hands-free + manual review/send | `voiceterm --auto-voice --voice-send-mode insert` |
-| Specific microphone | `voiceterm --input-device "USB Microphone"` |
-| Less sensitive mic | `voiceterm --voice-vad-threshold-db -35` |
-| Force transcription language | `voiceterm --lang en` |
+## IDE compatibility
 
-## See Also
+| Terminal host | Support for Claude Code and Codex |
+| --- | --- |
+| Cursor | Verified |
+| JetBrains terminals, including IntelliJ, PyCharm, WebStorm, and CLion | Verified |
+| AntiGravity | Unsupported |
+| Other IDE terminals | Unverified |
 
-| Document | Purpose |
-|----------|---------|
-| [README.md](../README.md) | Project overview and quick entry |
-| [QUICK_START.md](../QUICK_START.md) | Fast setup checklist |
-| [CLI_FLAGS.md](CLI_FLAGS.md) | Complete flag and env reference |
-| [INSTALL.md](INSTALL.md) | Installation methods |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Troubleshooting hub |
-| [TROUBLESHOOTING.md#backend-issues](TROUBLESHOOTING.md#backend-issues) | Backend troubleshooting |
-| [TROUBLESHOOTING.md#terminal-and-ide-issues](TROUBLESHOOTING.md#terminal-and-ide-issues) | Terminal/IDE troubleshooting |
-| [TROUBLESHOOTING.md#install-and-update-issues](TROUBLESHOOTING.md#install-and-update-issues) | Install/update troubleshooting |
-| [CHANGELOG.md](../CHANGELOG.md) | Release history |
+If the HUD flickers or leaves stale lines, resize the terminal by one row or column to redraw it. [Terminal and IDE troubleshooting](TROUBLESHOOTING.md#terminal-and-ide-issues).
+
+<a id="see-also"></a>
+
+[All guides](README.md) · [CLI flags](CLI_FLAGS.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Changelog](../CHANGELOG.md)

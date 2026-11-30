@@ -1,6 +1,6 @@
 # VoiceTerm guides
 
-Start with the [quick start](../QUICK_START.md) to install VoiceTerm and dictate your first prompt. The [video walkthrough](../img/voiceterm-walkthrough.mp4) shows recording, the transcript, and the terminal controls in action.
+Start with the [quick start](../QUICK_START.md) to install VoiceTerm and dictate your first prompt. The [demo in the README](../README.md#demo) shows recording, the transcript, and the terminal controls in action.
 
 | I want to… | Guide |
 | --- | --- |

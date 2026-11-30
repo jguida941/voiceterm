@@ -8,14 +8,10 @@ sending it, or use a wake phrase for hands-free input.
 
 ## Demo
 
-<p align="center">
-  <a href="img/voiceterm-walkthrough.mp4"><img src="img/voiceterm-dictation.gif" width="880" alt="VoiceTerm recording and staging a prompt in Codex, followed by the VoiceTerm HUD in Claude Code"></a>
-</p>
+Watch a spoken phrase appear in the terminal, then see how to change voice
+settings, switch colors, and cycle through the Full, Minimal, and Hidden HUDs.
 
-[Watch the 36-second walkthrough (MP4)](img/voiceterm-walkthrough.mp4) · [Voice controls](guides/USAGE.md#core-controls)
-
-Watch a spoken phrase appear in Codex and see the same controls in Claude Code.
-The walkthrough also shows Settings, Theme Studio, and all three HUD layouts.
+<https://github.com/user-attachments/assets/e43e20af-b73d-4ff3-92ed-a9a8d34461b9>
 
 ## Install and start
 
