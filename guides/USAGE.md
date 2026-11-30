@@ -86,6 +86,8 @@ If you are deciding what to try first:
 2. Use Claude if that is already your normal CLI.
 3. Treat everything else as advanced or experimental.
 
+[See VoiceTerm with Claude Code](../img/claude-backend.png)
+
 ## IDE Compatibility
 
 This table is the current source of truth for host IDE support.
@@ -185,6 +187,8 @@ Mouse and overlay behavior:
 - Help overlay includes clickable Docs/Troubleshooting links (terminals that
   support clickable links).
 
+[View the shortcuts overlay](../img/shortcuts.png)
+
 ## Settings Menu
 
 Open with `Ctrl+O`.
@@ -195,7 +199,7 @@ Open with `Ctrl+O`.
 - Mouse: click a settings row to select it and apply the next toggle/cycle action
 - Close: Esc
 
-![Settings Menu](../img/settings.png)
+![Voice settings with the microphone sensitivity row selected](../img/vscode-voice-settings.png)
 
 Common settings:
 
@@ -209,7 +213,9 @@ Common settings:
 - Mouse support
 - `Backend` / `Pipeline` rows are read-only session diagnostics
 
-Visual controls are now in Theme Studio:
+### Theme Studio
+
+![Theme Studio with HUD border controls selected](../img/vscode-theme-studio.png)
 
 - Press `Ctrl+Y` to open Theme Studio.
 - Use `Theme picker` (or `Ctrl+G`) to change themes.
@@ -276,6 +282,8 @@ Open with `Ctrl+H`.
 - Optional memory logging: `--session-memory` writes `user` + `assistant` lines to markdown (`<cwd>/.voiceterm/session-memory.md` by default).
 - Override the memory-log path with `--session-memory-path <PATH>` when needed.
 - Session memory lines append to a markdown file and persist across runs in that project.
+
+[View the transcript history panel](../img/transcript-history.png)
 
 ## Notification History
 
