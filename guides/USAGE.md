@@ -27,12 +27,7 @@ Use [CLI Flags](CLI_FLAGS.md) when you want the full switch-by-switch reference.
 
 ## Start in 60 Seconds
 
-1. Launch VoiceTerm in your project folder:
-
-   ```bash
-   voiceterm
-   ```
-
+1. In your project folder, run `voiceterm --claude` for Claude Code or `voiceterm --codex` for Codex.
 2. Press `Ctrl+R`, speak, then pause.
 3. VoiceTerm transcribes and types text into the CLI input.
 
@@ -80,11 +75,7 @@ the PTY overlay.
 `gemini`, `aider`, `opencode`, and custom commands use the generic overlay
 path and remain experimental.
 
-If you are deciding what to try first:
-
-1. Start with Codex.
-2. Use Claude if that is already your normal CLI.
-3. Treat everything else as advanced or experimental.
+Use the CLI you already work in. Running `voiceterm` without a backend flag starts Codex.
 
 [See VoiceTerm with Claude Code](../img/claude-backend.png)
 

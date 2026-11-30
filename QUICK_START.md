@@ -11,17 +11,14 @@ Need the full docs instead of the shortest path?
 [CLI Flags](guides/CLI_FLAGS.md) |
 [Troubleshooting](guides/TROUBLESHOOTING.md)
 
-## 1) Install Codex CLI (default backend)
+## 1) Install your AI CLI
 
-```bash
-npm install -g @openai/codex
-```
+Choose the CLI you want to use with VoiceTerm.
 
-If you use Claude instead, install Claude Code:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
+| CLI | Install command |
+| --- | --- |
+| Claude Code | `npm install -g @anthropic-ai/claude-code` |
+| Codex | `npm install -g @openai/codex` |
 
 ## 2) Install VoiceTerm
 
@@ -53,17 +50,13 @@ If `voiceterm` is not found after install, see
 
 ## 3) Run from any project
 
-```bash
-cd ~/my-project
-voiceterm
-```
+Open a terminal in your project directory. If your CLI needs authentication,
+run its login command once, then use the matching launch command.
 
-If you have not authenticated your backend CLI yet:
-
-```bash
-voiceterm --login --codex
-voiceterm --login --claude
-```
+| CLI | Log in | Launch |
+| --- | --- | --- |
+| Claude Code | `voiceterm --login --claude` | `voiceterm --claude` |
+| Codex | `voiceterm --login --codex` | `voiceterm --codex` |
 
 First run through an installed wrapper downloads a Whisper model if missing.
 To choose a specific model, download it and pass its exact path:
@@ -84,8 +77,7 @@ The raw `rust/target/release/voiceterm` binary needs
 `--whisper-model-path <FILE>` unless a matching model is already under the
 repository's `whisper_models/` directory.
 
-Codex is default; `voiceterm --codex` is optional.
-Use `voiceterm --claude` to target Claude.
+`voiceterm` by itself starts Codex.
 Need backend details, IDE compatibility, or experimental-backend status?
 Start here:
 

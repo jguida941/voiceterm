@@ -9,29 +9,33 @@ sending it, or use a wake phrase for hands-free input.
 ## Demo
 
 <p align="center">
-  <a href="img/voiceterm-walkthrough.mp4"><img src="img/voiceterm-dictation.gif" width="760" alt="VoiceTerm records a spoken phrase, shows the live microphone level, and places the transcript in the Codex composer"></a>
+  <a href="img/voiceterm-walkthrough.mp4"><img src="img/voiceterm-dictation.gif" width="880" alt="VoiceTerm recording and staging a prompt in Codex, followed by the VoiceTerm HUD in Claude Code"></a>
 </p>
 
-[Watch the 33-second walkthrough (MP4)](img/voiceterm-walkthrough.mp4) · [Voice controls](guides/USAGE.md#core-controls)
+[Watch the 36-second walkthrough (MP4)](img/voiceterm-walkthrough.mp4) · [Voice controls](guides/USAGE.md#core-controls)
 
-Recorded in the VS Code terminal with Codex. The full video also shows voice
-settings, Theme Studio, four palettes, and the Full, Minimal, and Hidden HUDs.
+Watch a spoken phrase appear in Codex and see the same controls in Claude Code.
+The walkthrough also shows Settings, Theme Studio, and all three HUD layouts.
 
 ## Install and start
 
-With Codex or Claude Code installed and signed in, run these commands from your
-project directory on macOS or Linux. Allow microphone access and let the first
-launch download a Whisper model.
+Install VoiceTerm with Homebrew on macOS or Linux.
 
 ```sh
 brew tap jguida941/voiceterm
 brew install voiceterm
-voiceterm --voice-send-mode insert
 ```
 
-Press `Ctrl+R`, speak, then pause. Your words appear in the composer. Edit them
-and press Enter when you’re ready to send. For Claude Code, add `--claude` to
-the launch command.
+Sign in to your preferred CLI, then launch VoiceTerm from your project directory.
+
+| CLI | Launch in Insert mode |
+| --- | --- |
+| Claude Code | `voiceterm --claude --voice-send-mode insert` |
+| Codex | `voiceterm --codex --voice-send-mode insert` |
+
+On first launch, allow microphone access and let the Whisper model download.
+Press `Ctrl+R`, speak, then pause. Edit the transcript in the composer and
+press Enter when you’re ready to send.
 
 [First-run guide](QUICK_START.md) · [PyPI, source, macOS app, and WSL2 installation](guides/INSTALL.md#choose-an-install-path)
 
